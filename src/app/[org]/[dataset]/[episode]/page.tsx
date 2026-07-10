@@ -1,5 +1,7 @@
 import EpisodeViewer from "./episode-viewer";
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { isCleanKDatasetId } from "@/lib/cleank-config";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,8 @@ export default async function EpisodePage({
 }) {
   // episode is like 'episode_1'
   const { org, dataset, episode } = await params;
+  if (!isCleanKDatasetId(`${org}/${dataset}`)) notFound();
+
   // fetchData should be updated if needed to support this path pattern
   const episodeNumber = Number(episode.replace(/^episode_/, ""));
   return (

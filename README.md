@@ -1,5 +1,5 @@
 ---
-title: Visualize Dataset (v2.0+ latest dataset format)
+title: CleanK-07 LeRobot Dataset Visualizer
 emoji: 💻
 colorFrom: blue
 colorTo: green
@@ -10,16 +10,17 @@ license: apache-2.0
 hf_oauth: true
 hf_oauth_scopes:
   - read-repos
+hf_oauth_authorized_org: CleanK-07
 hf_oauth_expiration_minutes: 480
 ---
 
-# LeRobot Dataset Visualizer
+# CleanK-07 LeRobot Dataset Visualizer
 
-LeRobot Dataset Tool and Visualizer is a web application for interactive exploration and visualization of robotics datasets, particularly those in the LeRobot format. It enables users to browse, view, and analyze episodes from large-scale robotics datasets, combining synchronized video playback with rich, interactive data graphs.
+This deployment is a read-only visualizer for LeRobot datasets owned by the `CleanK-07` Hugging Face organization. Authorized organization members can browse private datasets, inspect selectable time-series data, and replay videos when a dataset contains them. Datasets with `video_path: null` are supported as chart-only recordings.
 
 ## Project Overview
 
-This tool is designed to help robotics researchers and practitioners quickly inspect and understand large, complex datasets. It fetches dataset metadata and episode data (including video and sensor/telemetry data), and provides a unified interface for:
+This tool is designed to help CleanK operators and researchers quickly inspect and understand recorded robot data. It fetches dataset metadata and episode data and provides a unified interface for:
 
 - Navigating between organizations, datasets, and episodes
 - Watching episode videos
