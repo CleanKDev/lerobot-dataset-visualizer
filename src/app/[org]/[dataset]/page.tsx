@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { isCleanKDatasetId } from "@/lib/cleank-config";
 
 export default async function DatasetRootPage({
   params,
@@ -6,6 +7,8 @@ export default async function DatasetRootPage({
   params: Promise<{ org: string; dataset: string }>;
 }) {
   const { org, dataset } = await params;
+  if (!isCleanKDatasetId(`${org}/${dataset}`)) notFound();
+
   const episodeN =
     process.env.EPISODES?.split(/\s+/)
       .map((x) => parseInt(x.trim(), 10))

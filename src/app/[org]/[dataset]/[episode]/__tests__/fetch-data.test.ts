@@ -1,6 +1,62 @@
 import { describe, expect, test } from "bun:test";
-import { computeColumnMinMax } from "@/app/[org]/[dataset]/[episode]/fetch-data";
+import {
+  computeColumnMinMax,
+  hasVideoData,
+} from "@/app/[org]/[dataset]/[episode]/fetch-data";
 import type { ChartRow } from "@/app/[org]/[dataset]/[episode]/fetch-data";
+import type { DatasetMetadata } from "@/utils/parquetUtils";
+
+describe("video-optional datasets", () => {
+  const baseInfo = {
+    codebase_version: "v3.0",
+    robot_type: "cleank-2-1",
+    total_episodes: 1,
+    total_frames: 60,
+    total_tasks: 1,
+    chunks_size: 1000,
+    fps: 60,
+    splits: { train: "0:1" },
+    data_path: "data/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet",
+    features: {
+      "observation.state": {
+        dtype: "float32",
+        shape: [2],
+        names: ["yaw.pos", "yaw.tor"],
+      },
+    },
+  };
+
+  test("treats video_path null as a chart-only dataset", () => {
+    const info = { ...baseInfo, video_path: null } as DatasetMetadata;
+    expect(hasVideoData(info)).toBe(false);
+  });
+
+  test("requires both a video path and a video feature", () => {
+    const info = {
+      ...baseInfo,
+      video_path:
+        "videos/{video_key}/chunk-{chunk_index:03d}/file-{file_index:03d}.mp4",
+    } as DatasetMetadata;
+    expect(hasVideoData(info)).toBe(false);
+  });
+
+  test("recognizes datasets that contain video", () => {
+    const info = {
+      ...baseInfo,
+      video_path:
+        "videos/{video_key}/chunk-{chunk_index:03d}/file-{file_index:03d}.mp4",
+      features: {
+        ...baseInfo.features,
+        "observation.images.main": {
+          dtype: "video",
+          shape: [480, 640, 3],
+          names: ["height", "width", "channel"],
+        },
+      },
+    } as DatasetMetadata;
+    expect(hasVideoData(info)).toBe(true);
+  });
+});
 
 // ---------------------------------------------------------------------------
 // computeColumnMinMax

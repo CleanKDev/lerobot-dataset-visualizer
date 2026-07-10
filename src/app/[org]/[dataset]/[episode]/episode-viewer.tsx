@@ -11,8 +11,6 @@ import {
   AnnotationsProvider,
   useAnnotations,
 } from "@/context/annotations-context";
-import { AnnotationsPanel } from "@/components/annotations-panel";
-import { AnnotationsTimeline } from "@/components/annotations-timeline";
 import Sidebar from "@/components/side-nav";
 import StatsPanel from "@/components/stats-panel";
 import OverviewPanel from "@/components/overview-panel";
@@ -63,7 +61,6 @@ function isKeyboardFocusInsideTextEntry(target: EventTarget | null): boolean {
 
 type ActiveTab =
   | "episodes"
-  | "annotations"
   | "statistics"
   | "frames"
   | "insights"
@@ -268,9 +265,8 @@ function EpisodeViewerInner({
         stored &&
         [
           "episodes",
-          "annotations",
           "statistics",
-          "frames",
+          ...(datasetInfo.cameras.length > 0 ? ["frames"] : []),
           "insights",
           "filtering",
           "urdf",
@@ -606,17 +602,12 @@ function EpisodeViewerInner({
       {/* Top tab bar */}
       <div className="flex items-center border-b border-white/5 bg-[var(--surface-0)] shrink-0">
         {renderTab("episodes", "Episodes")}
-        {renderTab(
-          "annotations",
-          "Annotations",
-          "Edit subtask / plan / memory / interjection / VQA atoms (lerobot v3.1 schema)",
-        )}
         {hasURDFSupport(datasetInfo.robot_type) &&
           datasetInfo.codebase_version >= "v3.0" &&
           renderTab("urdf", "3D Replay")}
         {renderTab("statistics", "Statistics")}
         {renderTab("filtering", "Filtering")}
-        {renderTab("frames", "Frames")}
+        {datasetInfo.cameras.length > 0 && renderTab("frames", "Frames")}
         {renderTab("insights", "Action Insights")}
         {renderTab(
           "doctor",
@@ -631,9 +622,7 @@ function EpisodeViewerInner({
       {/* Body: sidebar + content */}
       <div className="flex flex-1 min-h-0">
         {/* Sidebar — on Episodes and 3D Replay tabs */}
-        {(activeTab === "episodes" ||
-          activeTab === "annotations" ||
-          activeTab === "urdf") && (
+        {(activeTab === "episodes" || activeTab === "urdf") && (
           <Sidebar
             datasetInfo={datasetInfo}
             paginatedEpisodes={paginatedEpisodes}
@@ -650,9 +639,7 @@ function EpisodeViewerInner({
                     setUrdfEpisode(ep);
                     urdfChangerRef.current?.(ep);
                   }
-                : activeTab === "annotations"
-                  ? (ep) => router.push(`./episode_${ep}`)
-                  : undefined
+                : undefined
             }
           />
         )}
@@ -733,45 +720,6 @@ function EpisodeViewerInner({
             </>
           )}
 
-          {activeTab === "annotations" && (
-            <div className="annotations-skin flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <p className="text-base font-medium text-slate-200 truncate">
-                  {datasetInfo.repoId}
-                </p>
-                <p className="text-[10px] uppercase tracking-wide text-slate-500 tabular">
-                  Episode · {episodeId}
-                </p>
-              </div>
-              {videosInfo.length > 0 && (
-                <SimpleVideosPlayer
-                  videosInfo={videosInfo}
-                  onVideosReady={() => setVideosReady(true)}
-                />
-              )}
-              <div className="grounding-intro">
-                <span className="section-kicker">Grounded VQA</span>
-                <ul>
-                  <li>
-                    Draw directly on the active video to create visual
-                    questions. Drag for a bounding box, click for a point. The
-                    camera is detected from the video you draw on.
-                  </li>
-                  <li>
-                    Drag on any video to add a bbox question. Click any video to
-                    add a keypoint question. Confirm the popup with <kbd>↵</kbd>
-                    , or cancel with <kbd>Esc</kbd>.
-                  </li>
-                </ul>
-              </div>
-              <PlaybackBar />
-              <AnnotationsTimeline duration={data.duration} />
-              <AnnotationsPanel
-                cameraKeys={videosInfo.map((v) => v.filename)}
-              />
-            </div>
-          )}
-
           {activeTab === "statistics" && (
             <StatsPanel
               datasetInfo={datasetInfo}
@@ -780,7 +728,7 @@ function EpisodeViewerInner({
             />
           )}
 
-          {activeTab === "frames" && (
+          {datasetInfo.cameras.length > 0 && activeTab === "frames" && (
             <OverviewPanel
               data={episodeFramesData}
               loading={framesLoading}

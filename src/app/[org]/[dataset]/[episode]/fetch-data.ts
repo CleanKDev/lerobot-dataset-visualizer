@@ -40,6 +40,13 @@ export type DatasetDisplayInfo = {
 
 export type ChartRow = Record<string, number | Record<string, number>>;
 
+export function hasVideoData(info: DatasetMetadata): boolean {
+  return (
+    info.video_path !== null &&
+    Object.values(info.features).some((feature) => feature.dtype === "video")
+  );
+}
+
 export type ColumnMinMax = {
   column: string;
   min: number;
@@ -323,12 +330,6 @@ export async function getEpisodeData(
     console.timeEnd(`[perf] getDatasetVersionAndInfo`);
     const info = rawInfo as unknown as DatasetMetadata;
 
-    if (info.video_path === null) {
-      throw new Error(
-        "Only videos datasets are supported in this visualizer.\nPlease use Rerun visualizer for images datasets.",
-      );
-    }
-
     // Run the main episode-data fetch and the optional progress parquet
     // in parallel. Previously they ran serially: the progress fetch was
     // gated on result.duration even though it only used duration to scale
@@ -406,12 +407,14 @@ export async function getAdjacentEpisodesVideoInfo(
               version,
               episodeId,
             );
-            videosInfo = extractVideoInfoV3WithSegmentation(
-              repoId,
-              version,
-              info,
-              episodeMetadata,
-            );
+            videosInfo = hasVideoData(info)
+              ? extractVideoInfoV3WithSegmentation(
+                  repoId,
+                  version,
+                  info,
+                  episodeMetadata,
+                )
+              : [];
           } else {
             // For v2.x, use simpler video info extraction
             if (info.video_path) {
@@ -714,12 +717,9 @@ async function getEpisodeDataV3(
   );
 
   // Create video info with segmentation using the metadata
-  const videosInfo = extractVideoInfoV3WithSegmentation(
-    repoId,
-    version,
-    info,
-    episodeMetadata,
-  );
+  const videosInfo = hasVideoData(info)
+    ? extractVideoInfoV3WithSegmentation(repoId, version, info, episodeMetadata)
+    : [];
 
   // Load episode data for charts
   const {

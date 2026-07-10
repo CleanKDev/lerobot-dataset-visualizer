@@ -6,8 +6,8 @@ import { AuthProvider } from "@/context/auth-context";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "LeRobot Dataset Tool and Visualizer",
-  description: "Tool and Visualizer for LeRobot Datasets",
+  title: "CleanK-07 LeRobot Dataset Visualizer",
+  description: "Browse and visualize CleanK-07 LeRobot datasets",
 };
 
 export default function RootLayout({
